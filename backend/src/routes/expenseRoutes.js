@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { listExpenses, createExpense, updateExpense, deleteExpense } from "../controllers/expenseController.js";
+import { protect } from "../middleware/authMiddleware.js";
+const routes = Router();
+routes.use(protect);
+routes.get("/", listExpenses);
+routes.post("/", createExpense);
+routes.put("/:id", updateExpense);
+routes.delete("/:id", deleteExpense);
+export default routes;
