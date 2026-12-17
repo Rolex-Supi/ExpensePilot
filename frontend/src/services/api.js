@@ -39,3 +39,7 @@ export const apiGetIncomes   = ()             => api.get("/incomes");
 export const apiCreateIncome = (payload)      => api.post("/incomes", payload);
 export const apiUpdateIncome = (id, payload)  => api.put(`/incomes/${id}`, payload);
 export const apiDeleteIncome = (id)           => api.delete(`/incomes/${id}`);
+
+// Reports
+export const apiDownloadReportPdf = (params = {}) =>
+  api.get("/reports/pdf", { params, responseType: "blob" });
