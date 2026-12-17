@@ -7,6 +7,7 @@ import {
   CreditCardIcon,
   HomeIcon,
 } from "@heroicons/react/24/solid";
+import DownloadReportButton from "./components/DownloadReportButton";
 import ExpenseChart from "./components/ExpenseChart";
 import CategoryTotals from "./components/CategoryTotals";
 import Transactions from "./components/Transactions";
@@ -83,6 +84,7 @@ const AppLayout = () => {
             )}
             {isAuthenticated && (
               <>
+              <DownloadReportButton />
                 <button
                   onClick={() => setActiveSection("home")}
                   className="px-5 py-2 rounded-full bg-[#3b82f6] text-white font-bold shadow hover:bg-[#2563eb] hover:scale-105 transition-transform duration-300"
