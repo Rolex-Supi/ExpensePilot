@@ -6,8 +6,11 @@ export const register = async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
-    const existing = await User.findOne({ email });
-    if (existing) return res.status(400).json({ error: "Email already registered" });
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) return res.status(400).json({ error: "Email already registered" });
+
+    const existingUsername = await User.findOne({ username });
+    if (existingUsername) return res.status(400).json({ error: "Username already taken" });
 
     const hashed = await bcrypt.hash(password, 10);
     const user = await User.create({ username, email, password: hashed });

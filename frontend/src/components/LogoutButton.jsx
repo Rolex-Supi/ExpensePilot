@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { ExpenseContext } from "../context/ExpenseContext";
 
 const LogoutButton = ({ setIsAuthenticated }) => {
   const navigate = useNavigate();
+  const { clearData } = useContext(ExpenseContext);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    clearData();
     setIsAuthenticated(false); // update state
     navigate("/login");
   };

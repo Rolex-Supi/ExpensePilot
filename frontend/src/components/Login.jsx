@@ -1,27 +1,37 @@
-import React, { useState } from "react";
-import axios from "axios";
-import { Link } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ExpenseContext } from "../context/ExpenseContext";
+import { api } from "../services/api";
 
 const Login = ({ setIsAuthenticated, setActiveSection }) => {
   const [formData, setFormData] = useState({ username: "", password: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const navigate = useNavigate();
+  const { clearData, refreshData } = useContext(ExpenseContext);
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/login", {
+      const res = await api.post("/auth/login", {
         username: formData.username,
         password: formData.password,
       });
 
+      clearData();
       localStorage.setItem("token", res.data.token);
       setIsAuthenticated(true);
       setActiveSection("dashboard");
-      window.location.href = "/";
+      navigate("/");
+      refreshData();
     } catch (err) {
       alert(err.response?.data?.error || "Login failed");
+    } finally {
+      setSubmitting(false);
     }
   };
 

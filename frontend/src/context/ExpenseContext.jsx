@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useEffect, useState } from "react";
 import {
   apiGetExpenses,
   apiCreateExpense,
@@ -9,6 +9,14 @@ import {
   apiUpdateIncome,
   apiDeleteIncome,
 } from "../services/api";
+
+const INITIAL_FILTERS = {
+  category: "",
+  startDate: "",
+  endDate: "",
+  minAmount: "",
+  maxAmount: "",
+};
 
 // 1) Create Context
 export const ExpenseContext = createContext();
@@ -24,40 +32,47 @@ export const ExpenseProvider = ({ children }) => {
   const [editingExpense, setEditingExpense] = useState(null);
 
   // Filters for expense list / API
-  const [filters, setFilters] = useState({
-    category: "",
-    startDate: "",
-    endDate: "",
-    minAmount: "",
-    maxAmount: "",
-  });
+  const [filters, setFilters] = useState(INITIAL_FILTERS);
 
-  // --- Load data: prefer API, fallback to localStorage
-  useEffect(() => {
-    (async () => {
-      try {
-        const [e, i] = await Promise.all([apiGetExpenses(), apiGetIncomes()]);
-        setExpenses(e.data || []);
-        setIncomes(i.data || []);
-      } catch (err) {
-        // Fallback for first run or when backend is down
-        const storedIncomes = JSON.parse(localStorage.getItem("incomes")) || [];
-        const storedExpenses =
-          JSON.parse(localStorage.getItem("expenses")) || [];
-        setIncomes(storedIncomes);
-        setExpenses(storedExpenses);
-      }
-    })();
+  const clearData = useCallback(() => {
+    localStorage.removeItem("incomes");
+    localStorage.removeItem("expenses");
+    setIncomes([]);
+    setExpenses([]);
+    setEditingIncome(null);
+    setEditingExpense(null);
+    setFilters(INITIAL_FILTERS);
   }, []);
 
-  // Keep localStorage updated (offline/demo support)
-  useEffect(() => {
-    localStorage.setItem("incomes", JSON.stringify(incomes));
-  }, [incomes]);
+  const refreshData = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    localStorage.removeItem("incomes");
+    localStorage.removeItem("expenses");
 
+    if (!token) {
+      clearData();
+      return;
+    }
+
+    try {
+      const [e, i] = await Promise.all([apiGetExpenses(), apiGetIncomes()]);
+      setExpenses(e.data || []);
+      setIncomes(i.data || []);
+    } catch {
+      clearData();
+    }
+  }, [clearData]);
+
+  // Load authenticated user's data on mount and clear on unauthorized responses
   useEffect(() => {
-    localStorage.setItem("expenses", JSON.stringify(expenses));
-  }, [expenses]);
+    refreshData();
+
+    const handleUnauthorized = () => {
+      clearData();
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, [refreshData, clearData]);
 
   // --- Helper actions (used by forms/lists) ---
   const actions = {
@@ -117,6 +132,8 @@ export const ExpenseProvider = ({ children }) => {
         filters,
         setFilters,
         // actions
+        refreshData,
+        clearData,
         ...actions,
       }}
     >
