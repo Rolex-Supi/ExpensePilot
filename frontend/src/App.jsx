@@ -34,6 +34,15 @@ const AppLayout = () => {
   const isAuthPage = ["/login", "/register", "/reset-password"].includes(location.pathname);
 
   useEffect(() => {
+    const handleUnauthorized = () => {
+      setIsAuthenticated(false);
+      setActiveSection("home");
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
+  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 640 && activeSection === "mobileMenu") {
         setActiveSection("dashboard");

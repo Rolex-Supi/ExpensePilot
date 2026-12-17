@@ -1,33 +1,41 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { api } from "../services/api";
 
 const Register = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     username: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (formData.password !== formData.confirmPassword) {
       alert("Passwords do not match!");
       return;
     }
+    setSubmitting(true);
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/register", {
+      const res = await api.post("/auth/register", {
         username: formData.username,
         email: formData.email,
         password: formData.password,
       });
       alert(res.data.message);
+      setFormData({ username: "", email: "", password: "", confirmPassword: "" });
+      navigate("/login");
     } catch (err) {
       alert(err.response?.data?.error || "Registration failed");
+    } finally {
+      setSubmitting(false);
     }
   };
 
