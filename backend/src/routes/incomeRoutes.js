@@ -1,8 +1,6 @@
 import { Router } from "express";
 import { listIncomes, createIncome, updateIncome, deleteIncome } from "../controllers/incomeController.js";
-import { protect } from "../middleware/authMiddleware.js";
 const routes = Router();
-routes.use(protect);
 routes.get("/", listIncomes);
 routes.post("/", createIncome);
 routes.put("/:id", updateIncome);
